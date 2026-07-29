@@ -1,0 +1,24 @@
+# このファイルを config.yaml にコピーして調整してください。
+# 認証情報は環境変数(GitHub Actions Secrets)経由で渡すため、ここには書きません。
+
+crowdstrike:
+  # 契約リージョンに合わせて変更: api.crowdstrike.com / api.us-2.crowdstrike.com /
+  # api.eu-1.crowdstrike.com / api.laggar.gcw.crowdstrike.com
+  base_url: "https://api.crowdstrike.com"
+  # Falcon Query Language (FQL) フィルタ。空文字なら全ホスト対象。
+  # 例: "platform_name:'Windows'" で Windows 端末のみに絞る。
+  fql_filter: ""
+
+vuln_sources:
+  nvd:
+    enabled: true
+  jvn:
+    enabled: true
+
+matching:
+  # 通知の閾値として使う最低 CVSS スコア (0-10)。全件は毎回 data/ 配下に保存される。
+  min_cvss_to_notify: 7.0
+
+notify:
+  # slack / teams / google_chat / none
+  channel: "slack"

@@ -1,0 +1,42 @@
+name: Daily vulnerability scan
+
+on:
+  schedule:
+    # 21:00 UTC = 06:00 JST
+    - cron: "0 21 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Run scan
+        env:
+          CS_CLIENT_ID: ${{ secrets.CS_CLIENT_ID }}
+          CS_CLIENT_SECRET: ${{ secrets.CS_CLIENT_SECRET }}
+          CS_BASE_URL: ${{ secrets.CS_BASE_URL }}
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          NOTIFY_CHANNEL: ${{ vars.NOTIFY_CHANNEL }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          GCHAT_WEBHOOK_URL: ${{ secrets.GCHAT_WEBHOOK_URL }}
+        run: python -m src.main
+
+      - name: Commit updated findings state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/known_findings.json
+          git diff --cached --quiet || git commit -m "chore: update vulnerability findings state"
+          git push
